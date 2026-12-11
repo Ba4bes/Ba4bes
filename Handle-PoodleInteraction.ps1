@@ -80,16 +80,16 @@ if ($env:GITHUB_EVENT_PATH -and (Test-Path -LiteralPath $env:GITHUB_EVENT_PATH))
     $eventPayload = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
 
     if ($eventPayload.comment) {
-        $InteractionText = [string]$eventPayload.comment.body
-        $InteractionUser = [string]$eventPayload.comment.user.login
-        $InteractionType = 'issue_comment'
-        $IssueNumber = [string]$eventPayload.issue.number
+        if (-not $PSBoundParameters.ContainsKey('InteractionText')) { $InteractionText = [string]$eventPayload.comment.body }
+        if (-not $PSBoundParameters.ContainsKey('InteractionUser')) { $InteractionUser = [string]$eventPayload.comment.user.login }
+        if (-not $PSBoundParameters.ContainsKey('InteractionType')) { $InteractionType = 'issue_comment' }
+        if (-not $PSBoundParameters.ContainsKey('IssueNumber')) { $IssueNumber = [string]$eventPayload.issue.number }
     }
     elseif ($eventPayload.issue) {
-        $InteractionText = [string]$eventPayload.issue.body
-        $InteractionUser = [string]$eventPayload.issue.user.login
-        $InteractionType = 'issues'
-        $IssueNumber = [string]$eventPayload.issue.number
+        if (-not $PSBoundParameters.ContainsKey('InteractionText')) { $InteractionText = [string]$eventPayload.issue.body }
+        if (-not $PSBoundParameters.ContainsKey('InteractionUser')) { $InteractionUser = [string]$eventPayload.issue.user.login }
+        if (-not $PSBoundParameters.ContainsKey('InteractionType')) { $InteractionType = 'issues' }
+        if (-not $PSBoundParameters.ContainsKey('IssueNumber')) { $IssueNumber = [string]$eventPayload.issue.number }
     }
 }
 
