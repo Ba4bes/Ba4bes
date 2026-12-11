@@ -148,6 +148,27 @@ Describe 'Handle-PoodleInteraction.ps1 - Unit Tests' {
             $commentBodies | Should -Not -BeNullOrEmpty
         }
 
+        It 'Should process both commands in a multiline comment' {
+            & $script:ScriptPath `
+                -GitHubToken 'fake-token' `
+                -IssueNumber '42' `
+                -IssueTitle 'Poodle Issue' `
+                -InteractionText "This poodle is so cute XD`nI !pet 🐾 this poodle`nAnd I !feed him to be happy" `
+                -InteractionUser 'testuser' `
+                -InteractionType 'issue_comment' `
+                -Repository 'Ba4bes/Ba4bes'
+
+            $updatedState = Get-Content './poodle-state.json' -Raw | ConvertFrom-Json
+            $updatedState.interactions.totalPets | Should -Be 1
+            $updatedState.interactions.totalFeeds | Should -Be 1
+
+            $commentBodies = $global:PesterCapture |
+                Where-Object { $_.Body } |
+                ForEach-Object { ($_.Body | ConvertFrom-Json).body }
+            $commentBodies | Should -Match 'Thank you for the pet'
+            $commentBodies | Should -Match 'Thank you for the treat'
+        }
+
         It 'Should post help message for unrecognized commands' {
             & $script:ScriptPath `
                 -GitHubToken 'fake-token' `

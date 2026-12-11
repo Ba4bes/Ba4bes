@@ -74,8 +74,27 @@ param(
     [string]$Repository = $env:GITHUB_REPOSITORY
 )
 
-# Load shared configuration
-. ./poodle-config.ps1
+# GitHub Actions can truncate multiline values exposed through ${{ }} expressions.
+# Read the triggering event directly so comments containing line breaks remain intact.
+if ($env:GITHUB_EVENT_PATH -and (Test-Path -LiteralPath $env:GITHUB_EVENT_PATH)) {
+    $eventPayload = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+
+    if ($eventPayload.comment) {
+        $InteractionText = [string]$eventPayload.comment.body
+        $InteractionUser = [string]$eventPayload.comment.user.login
+        $InteractionType = 'issue_comment'
+        $IssueNumber = [string]$eventPayload.issue.number
+    }
+    elseif ($eventPayload.issue) {
+        $InteractionText = [string]$eventPayload.issue.body
+        $InteractionUser = [string]$eventPayload.issue.user.login
+        $InteractionType = 'issues'
+        $IssueNumber = [string]$eventPayload.issue.number
+    }
+}
+
+# Load shared configuration relative to this script.
+. (Join-Path $PSScriptRoot 'poodle-config.ps1')
 
 # Script-specific configuration
 $script:MaxInteractionsPerDay = 5
@@ -244,18 +263,18 @@ if (-not $state.rateLimits) {
     $state | Add-Member -NotePropertyName 'rateLimits' -NotePropertyValue ([PSCustomObject]@{}) -Force
 }
 
-# Determine interaction type from the interaction text
-$textToCheck = ($InteractionText ?? '').ToLower()
-$interactionAction = $null
+# Determine interaction actions from the complete interaction text
+$textToCheck = ($InteractionText ?? '').ToLowerInvariant()
+$interactionActions = @()
 
-if ($textToCheck -match '!pet|pet the poodle|poodle pet') {
-    $interactionAction = 'pet'
+if ($textToCheck -match '!pet\b|pet the poodle|poodle pet') {
+    $interactionActions += 'pet'
 }
-elseif ($textToCheck -match '!feed|feed the poodle|poodle feed|!treat|treat') {
-    $interactionAction = 'feed'
+if ($textToCheck -match '!feed\b|!treat\b|feed the poodle|poodle feed|treat the poodle') {
+    $interactionActions += 'feed'
 }
 
-if (-not $interactionAction) {
+if ($interactionActions.Count -eq 0) {
     Write-Verbose 'Not a valid poodle interaction, posting help message'
     $helpMessage = @'
 🐩 *confused poodle noises*
@@ -274,7 +293,7 @@ I don't understand what you want me to do! Try commenting:
     exit 0
 }
 
-Write-Verbose "Interaction action: $interactionAction"
+Write-Verbose "Interaction actions: $($interactionActions -join ', ')"
 
 # Check rate limit for user
 $now = Get-Date
@@ -288,8 +307,11 @@ if ($state.rateLimits.$InteractionUser) {
     }
     $interactionCount = @($recentInteractions).Count
     $rateLimitRemaining = $script:MaxInteractionsPerDay - $interactionCount
-    $rateLimitAllowed = $rateLimitRemaining -gt 0
+    $rateLimitAllowed = $rateLimitRemaining -ge $interactionActions.Count
     $rateLimitRemaining = [Math]::Max(0, $rateLimitRemaining)
+}
+else {
+    $rateLimitAllowed = $rateLimitRemaining -ge $interactionActions.Count
 }
 
 if (-not $rateLimitAllowed) {
@@ -305,45 +327,10 @@ Come back later when the poodle has had some rest! 🐾
     exit 0
 }
 
-# Process the interaction
-$remainingAfterThis = $rateLimitRemaining - 1
-Write-Verbose "Processing $interactionAction from @$InteractionUser (remaining: $remainingAfterThis)"
-
-# Update interaction stats
-if ($interactionAction -eq 'pet') {
-    $state.interactions.totalPets++
-    $emoji = '🐾'
-    $actionWord = 'pet'
-    $response = 'loves the gentle pets'
-}
-else {
-    $state.interactions.totalFeeds++
-    $emoji = '🍖'
-    $actionWord = 'treat'
-    $response = 'happily munches on the treat'
-}
-
-# Add to interaction log
-$logEntry = [PSCustomObject]@{
-    username  = $InteractionUser
-    type      = $interactionAction
-    timestamp = (Get-Date).ToUniversalTime().ToString('o')
-    issueNum  = [int]$IssueNumber
-}
-
 # Ensure log is an array
 if (-not $state.interactions.log) {
     $state.interactions | Add-Member -NotePropertyName 'log' -NotePropertyValue @() -Force
 }
-$state.interactions.log = @($state.interactions.log) + $logEntry
-
-# Keep only last 100 log entries
-if ($state.interactions.log.Count -gt 100) {
-    $state.interactions.log = $state.interactions.log | Select-Object -Last 100
-}
-
-# Add interaction bonus
-$state.decay.interactionBonus = [int]$state.decay.interactionBonus + $script:BonusPerInteraction
 
 # Handle ecstatic cooldown for instant gratification
 # Ensure cooldown object exists
@@ -356,21 +343,49 @@ if (-not $state.cooldown) {
     }) -Force
 }
 
-$nowUtcCooldown = (Get-Date).ToUniversalTime().ToString('o')
-if (-not $state.cooldown.active) {
-    # First interaction - store current score and activate cooldown
-    $state.cooldown.preInteractionScore = [int]$state.mood.score
-    $state.cooldown.stackedBonus = $script:CooldownStackBonus
-    $state.cooldown.active = $true
-    $state.cooldown.triggeredAt = $nowUtcCooldown
-    Write-Verbose "Cooldown activated - stored pre-interaction score: $($state.cooldown.preInteractionScore)"
+# Process every action in the comment
+$remainingAfterThis = $rateLimitRemaining - $interactionActions.Count
+$processedActions = @()
+
+foreach ($interactionAction in $interactionActions) {
+    Write-Verbose "Processing $interactionAction from @$InteractionUser (remaining after comment: $remainingAfterThis)"
+
+    if ($interactionAction -eq 'pet') {
+        $state.interactions.totalPets++
+    }
+    else {
+        $state.interactions.totalFeeds++
+    }
+
+    $logEntry = [PSCustomObject]@{
+        username  = $InteractionUser
+        type      = $interactionAction
+        timestamp = (Get-Date).ToUniversalTime().ToString('o')
+        issueNum  = [int]$IssueNumber
+    }
+    $state.interactions.log = @($state.interactions.log) + $logEntry
+
+    $state.decay.interactionBonus = [int]$state.decay.interactionBonus + $script:BonusPerInteraction
+    $processedActions += $interactionAction
+
+    $nowUtcCooldown = (Get-Date).ToUniversalTime().ToString('o')
+    if (-not $state.cooldown.active) {
+        $state.cooldown.preInteractionScore = [int]$state.mood.score
+        $state.cooldown.stackedBonus = $script:CooldownStackBonus
+        $state.cooldown.active = $true
+        $state.cooldown.triggeredAt = $nowUtcCooldown
+        Write-Verbose "Cooldown activated - stored pre-interaction score: $($state.cooldown.preInteractionScore)"
+    }
+    else {
+        $state.cooldown.stackedBonus = [int]$state.cooldown.stackedBonus + $script:CooldownStackBonus
+        $state.cooldown.triggeredAt = $nowUtcCooldown
+        Write-Verbose "Cooldown bonus stacked - total bonus: $($state.cooldown.stackedBonus)"
+    }
 }
-else {
-    # Already in cooldown - stack the bonus
-    $state.cooldown.stackedBonus = [int]$state.cooldown.stackedBonus + $script:CooldownStackBonus
-    # Reset the cooldown timer for stacked interactions
-    $state.cooldown.triggeredAt = $nowUtcCooldown
-    Write-Verbose "Cooldown bonus stacked - total bonus: $($state.cooldown.stackedBonus)"
+
+# Keep only last 100 log entries
+if ($state.interactions.log.Count -gt 100) {
+    $state.interactions.log = $state.interactions.log | Select-Object -Last 100
 }
 
 # Set poodle to ecstatic immediately
@@ -378,16 +393,22 @@ $state.mood.score = 100
 $state.mood.state = 'ecstatic'
 Write-Verbose 'Poodle mood set to ecstatic (100)!'
 
-# Add rate limit entry for user
+# Add one rate limit entry per processed action
 $nowUtc = (Get-Date).ToUniversalTime().ToString('o')
-if (-not $state.rateLimits.$InteractionUser) {
-    $state.rateLimits | Add-Member -NotePropertyName $InteractionUser -NotePropertyValue @($nowUtc) -Force
+$entries = @()
+if ($state.rateLimits.$InteractionUser) {
+    $entries = @($state.rateLimits.$InteractionUser | Where-Object { [datetime]$_ -gt $windowStart })
+}
+
+foreach ($processedAction in $processedActions) {
+    $entries += $nowUtc
+}
+
+if ($state.rateLimits.$InteractionUser) {
+    $state.rateLimits.$InteractionUser = $entries
 }
 else {
-    # Clean old entries and add new one
-    $entries = @($state.rateLimits.$InteractionUser | Where-Object { [datetime]$_ -gt $windowStart })
-    $entries += $nowUtc
-    $state.rateLimits.$InteractionUser = $entries
+    $state.rateLimits | Add-Member -NotePropertyName $InteractionUser -NotePropertyValue $entries -Force
 }
 
 # Save state
@@ -398,13 +419,22 @@ Write-Verbose 'State updated'
 Update-ReadmePoodleEcstatic -State $state -InteractingUser $InteractionUser
 
 # Post thank you comment
-$thankYouComment = @"
-$emoji **Thank you for the $actionWord, @$InteractionUser!** $emoji
+$thankYouLines = foreach ($interactionAction in $processedActions) {
+    if ($interactionAction -eq 'pet') {
+        '🐾 **Thank you for the pet, @' + $InteractionUser + '!** 🐾'
+        '*The poodle loves the gentle pets!*'
+    }
+    else {
+        '🍖 **Thank you for the treat, @' + $InteractionUser + '!** 🍖'
+        '*The poodle happily munches on the treat!*'
+    }
+}
 
-*The poodle $response and is now ECSTATIC!* 🐩🎉✨
+$thankYouComment = @"
+$($thankYouLines -join "`n")
 
 **Your interaction has been recorded:**
-- Interaction bonus: +$($script:BonusPerInteraction) points
+- Interaction bonus: +$($script:BonusPerInteraction * $processedActions.Count) points
 - Remaining interactions today: $remainingAfterThis/$($script:MaxInteractionsPerDay)
 
 The poodle's mood will update in the [profile](https://github.com/ba4bes)!

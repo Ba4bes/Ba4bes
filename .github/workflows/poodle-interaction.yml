@@ -32,8 +32,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
-          # For new issues, use issue body; for comments, use comment body
-          INTERACTION_TEXT: ${{ github.event_name == 'issue_comment' && github.event.comment.body || github.event.issue.body }}
+          # The script reads the event payload so multiline comment bodies remain intact
           # For new issues, use issue author; for comments, use commenter
           INTERACTION_USER: ${{ github.event_name == 'issue_comment' && github.event.comment.user.login || github.event.issue.user.login }}
           INTERACTION_TYPE: ${{ github.event_name }}
