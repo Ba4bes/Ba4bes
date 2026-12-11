@@ -148,6 +148,62 @@ Describe 'Handle-PoodleInteraction.ps1 - Unit Tests' {
             $commentBodies | Should -Not -BeNullOrEmpty
         }
 
+        It 'Should process both commands in a multiline comment' {
+            & $script:ScriptPath `
+                -GitHubToken 'fake-token' `
+                -IssueNumber '42' `
+                -IssueTitle 'Poodle Issue' `
+                -InteractionText "This poodle is so cute XD`nI !pet 🐾 this poodle`nAnd I !feed him to be happy" `
+                -InteractionUser 'testuser' `
+                -InteractionType 'issue_comment' `
+                -Repository 'Ba4bes/Ba4bes'
+
+            $updatedState = Get-Content './poodle-state.json' -Raw | ConvertFrom-Json
+            $updatedState.interactions.totalPets | Should -Be 1
+            $updatedState.interactions.totalFeeds | Should -Be 1
+
+            $commentBodies = $global:PesterCapture |
+                Where-Object { $_.Body } |
+                ForEach-Object { ($_.Body | ConvertFrom-Json).body }
+            $commentBodies | Should -Match 'Thank you for the pet'
+            $commentBodies | Should -Match 'Thank you for the treat'
+        }
+
+        It 'Should process multiline commands from the event payload' {
+            $eventPath = Join-Path $script:TempDir 'issue-comment-event.json'
+            @{
+                comment = @{
+                    body = "This poodle is so cute XD`nI !pet 🐾 this poodle`nAnd I !feed him to be happy"
+                    user = @{ login = 'payloaduser' }
+                }
+                issue = @{ number = 42 }
+            } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $eventPath
+
+            $previousEventPath = $env:GITHUB_EVENT_PATH
+            try {
+                $env:GITHUB_EVENT_PATH = $eventPath
+                & $script:ScriptPath `
+                    -GitHubToken 'fake-token' `
+                    -IssueTitle 'Poodle Issue' `
+                    -Repository 'Ba4bes/Ba4bes'
+
+                $updatedState = Get-Content './poodle-state.json' -Raw | ConvertFrom-Json
+                $updatedState.interactions.totalPets | Should -Be 1
+                $updatedState.interactions.totalFeeds | Should -Be 1
+
+                $replies = @($global:PesterCapture | Where-Object {
+                    $_.Uri -eq 'https://api.github.com/repos/Ba4bes/Ba4bes/issues/42/comments'
+                })
+                $replies.Count | Should -Be 1
+                $replyBody = ($replies[0].Body | ConvertFrom-Json).body
+                $replyBody | Should -Match 'Thank you for the pet, @payloaduser!'
+                $replyBody | Should -Match 'Thank you for the treat, @payloaduser!'
+            }
+            finally {
+                $env:GITHUB_EVENT_PATH = $previousEventPath
+            }
+        }
+
         It 'Should post help message for unrecognized commands' {
             & $script:ScriptPath `
                 -GitHubToken 'fake-token' `
