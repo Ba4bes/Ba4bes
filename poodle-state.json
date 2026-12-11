@@ -1,16 +1,16 @@
 {
   "mood": {
-    "score": 67,
-    "state": "happy",
+    "score": 100,
+    "state": "ecstatic",
     "lastCalculated": "2026-12-11T13:57:40.1343672Z"
   },
   "decay": {
-    "interactionBonus": 0,
-    "lastDecayApplied": "2026-12-11T13:57:40.1371348Z"
+    "interactionBonus": 5,
+    "lastDecayApplied": "2026-12-11T13:58:41.9280496Z"
   },
   "interactions": {
-    "totalPets": 9,
-    "totalFeeds": 7,
+    "totalPets": 10,
+    "totalFeeds": 8,
     "log": [
       {
         "username": "Ba4bes",
@@ -107,6 +107,18 @@
         "type": "feed",
         "timestamp": "2026-09-28T08:25:32.5141665Z",
         "issueNum": 2
+      },
+      {
+        "username": "JonathanRNunez",
+        "type": "pet",
+        "timestamp": "2026-12-11T13:58:41.7495058Z",
+        "issueNum": 2
+      },
+      {
+        "username": "JonathanRNunez",
+        "type": "feed",
+        "timestamp": "2026-12-11T13:58:41.7572613Z",
+        "issueNum": 2
       }
     ]
   },
@@ -151,12 +163,16 @@
     ],
     "iceiguana": [
       "2026-09-28T08:25:32.5434107Z"
+    ],
+    "JonathanRNunez": [
+      "2026-12-11T13:58:41.7584631Z",
+      "2026-12-11T13:58:41.7584631Z"
     ]
   },
   "cooldown": {
-    "active": false,
-    "preInteractionScore": null,
-    "stackedBonus": 0,
-    "triggeredAt": null
+    "active": true,
+    "preInteractionScore": 67,
+    "stackedBonus": 10,
+    "triggeredAt": "2026-12-11T13:58:41.7574896Z"
   }
 }
