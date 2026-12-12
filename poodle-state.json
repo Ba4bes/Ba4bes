@@ -1,12 +1,12 @@
 {
   "mood": {
-    "score": 63,
+    "score": 62,
     "state": "happy",
-    "lastCalculated": "2026-12-12T12:10:23.7827488Z"
+    "lastCalculated": "2026-12-12T18:08:53.7850057Z"
   },
   "decay": {
-    "interactionBonus": 1,
-    "lastDecayApplied": "2026-12-12T12:10:23.7858318Z"
+    "interactionBonus": 0,
+    "lastDecayApplied": "2026-12-12T18:08:53.7893853Z"
   },
   "interactions": {
     "totalPets": 10,
@@ -127,7 +127,7 @@
     "count7Days": 7,
     "count30Days": 172,
     "repoCount": 69,
-    "lastFetched": "2026-12-12T12:10:23.7884524Z"
+    "lastFetched": "2026-12-12T18:08:53.7932737Z"
   },
   "rateLimits": {
     "Ba4bes": [
