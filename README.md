@@ -11,12 +11,12 @@
 This is my mood poodle! Its mood changes based on my GitHub activity and your interactions.
 The more I contribute and the more you pet or feed it, the happier it gets!
 
-<a href="https://github.com/Ba4bes/Ba4bes/issues/2"><img src="Assets/poodle-content.png" alt="content poodle" width="400"></a>
+<a href="https://github.com/Ba4bes/Ba4bes/issues/2"><img src="Assets/poodle-happy.png" alt="happy poodle" width="400"></a>
 
-### 🙂 **CONTENT** 🙂
-**Mood Score:** 57/100
+### 😊 **HAPPY** 😊
+**Mood Score:** 69/100
 
-*Feeling appreciated after those pets & treats!*
+*Contributed today! • Appreciates the attention*
 
 ---
 
@@ -41,9 +41,9 @@ Comment on the [🐩 Poodle Interaction issue](https://github.com/Ba4bes/Ba4bes/
 📊 **Contribution Stats**
 | Metric | Value |
 |--------|-------|
-| Last Contribution | 2026-12-11 |
-| Contributions (7 days) | 7 |
-| Contributions (30 days) | 155 |
+| Last Contribution | 2026-12-14 |
+| Contributions (7 days) | 8 |
+| Contributions (30 days) | 156 |
 | Repositories | 69 |
 
 <sub>*The poodle's mood updates based on GitHub activity and visitor interactions!*</sub>
