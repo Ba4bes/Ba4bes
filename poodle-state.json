@@ -1,8 +1,8 @@
 {
   "mood": {
-    "score": 100,
-    "state": "ecstatic",
-    "lastCalculated": "2026-12-14T06:19:29.0107875Z"
+    "score": 57,
+    "state": "content",
+    "lastCalculated": "2026-12-14T11:56:40.4311202Z"
   },
   "decay": {
     "interactionBonus": 2,
@@ -176,9 +176,9 @@
     ]
   },
   "cooldown": {
-    "active": true,
-    "preInteractionScore": 52,
-    "stackedBonus": 5,
-    "triggeredAt": "2026-12-14T11:46:18.2125382Z"
+    "active": false,
+    "preInteractionScore": null,
+    "stackedBonus": 0,
+    "triggeredAt": null
   }
 }
