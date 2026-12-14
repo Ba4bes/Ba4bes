@@ -11,12 +11,12 @@
 This is my mood poodle! Its mood changes based on my GitHub activity and your interactions.
 The more I contribute and the more you pet or feed it, the happier it gets!
 
-<a href="https://github.com/Ba4bes/Ba4bes/issues/2"><img src="Assets/poodle-content.png" alt="content poodle" width="400"></a>
+<a href="https://github.com/Ba4bes/Ba4bes/issues/2"><img src="Assets/poodle-ecstatic.png" alt="ecstatic poodle" width="400"></a>
 
-### 🙂 **CONTENT** 🙂
-**Mood Score:** 52/100
+### 🎉 **ECSTATIC** 🎉
+**Mood Score:** 100/100
 
-*Active in the last few days*
+*Just received love from [@Grow13](https://github.com/Grow13)! 🎉*
 
 ---
 
@@ -24,9 +24,9 @@ The more I contribute and the more you pet or feed it, the happier it gets!
 | Type | Count |
 |------|-------|
 | Pets received | 10 |
-| Treats received | 8 |
+| Treats received | 9 |
 
-**Recent visitors:** [@JonathanRNunez](https://github.com/JonathanRNunez), [@iceiguana](https://github.com/iceiguana), [@kad-mahies](https://github.com/kad-mahies), [@roylanpais](https://github.com/roylanpais), [@SQLDBAWithABeard](https://github.com/SQLDBAWithABeard)
+**Recent visitors:** [@Grow13](https://github.com/Grow13), [@JonathanRNunez](https://github.com/JonathanRNunez), [@iceiguana](https://github.com/iceiguana), [@kad-mahies](https://github.com/kad-mahies), [@roylanpais](https://github.com/roylanpais)
 
 ---
 

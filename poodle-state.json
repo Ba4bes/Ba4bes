@@ -1,16 +1,16 @@
 {
   "mood": {
-    "score": 52,
-    "state": "content",
+    "score": 100,
+    "state": "ecstatic",
     "lastCalculated": "2026-12-14T06:19:29.0107875Z"
   },
   "decay": {
-    "interactionBonus": 0,
-    "lastDecayApplied": "2026-12-14T06:19:29.0145732Z"
+    "interactionBonus": 2,
+    "lastDecayApplied": "2026-12-14T11:46:19.9053405Z"
   },
   "interactions": {
     "totalPets": 10,
-    "totalFeeds": 8,
+    "totalFeeds": 9,
     "log": [
       {
         "username": "Ba4bes",
@@ -119,6 +119,12 @@
         "type": "feed",
         "timestamp": "2026-12-11T13:58:41.7572613Z",
         "issueNum": 2
+      },
+      {
+        "username": "Grow13",
+        "type": "feed",
+        "timestamp": "2026-12-14T11:46:18.2029154Z",
+        "issueNum": 2
       }
     ]
   },
@@ -147,7 +153,7 @@
       "2026-07-02T02:13:03.5923773Z"
     ],
     "Grow13": [
-      "2026-07-11T09:26:56.3974938Z"
+      "2026-12-14T11:46:18.2183754Z"
     ],
     "Mohammadtej": [
       "2026-07-21T14:44:01.9722304Z"
@@ -170,9 +176,9 @@
     ]
   },
   "cooldown": {
-    "active": false,
-    "preInteractionScore": null,
-    "stackedBonus": 0,
-    "triggeredAt": null
+    "active": true,
+    "preInteractionScore": 52,
+    "stackedBonus": 5,
+    "triggeredAt": "2026-12-14T11:46:18.2125382Z"
   }
 }
