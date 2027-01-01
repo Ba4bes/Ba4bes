@@ -14,9 +14,9 @@ The more I contribute and the more you pet or feed it, the happier it gets!
 <a href="https://github.com/Ba4bes/Ba4bes/issues/2"><img src="Assets/poodle-happy.png" alt="happy poodle" width="400"></a>
 
 ### 😊 **HAPPY** 😊
-**Mood Score:** 74/100
+**Mood Score:** 69/100
 
-*Contributed today!*
+*Contributed yesterday*
 
 ---
 
@@ -42,8 +42,8 @@ Comment on the [🐩 Poodle Interaction issue](https://github.com/Ba4bes/Ba4bes/
 | Metric | Value |
 |--------|-------|
 | Last Contribution | 2026-12-31 |
-| Contributions (7 days) | 35 |
-| Contributions (30 days) | 55 |
+| Contributions (7 days) | 47 |
+| Contributions (30 days) | 61 |
 | Repositories | 69 |
 
 <sub>*The poodle's mood updates based on GitHub activity and visitor interactions!*</sub>
